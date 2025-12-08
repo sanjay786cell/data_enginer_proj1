@@ -1,0 +1,41 @@
+services:
+  db:
+    image: postgres:16
+    container_name: sales-postgres
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: salesdb
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+
+  api:
+    build: ./app
+    container_name: sales-api
+    depends_on:
+      - db
+    environment:
+      DB_HOST: db
+      DB_PORT: 5432
+      DB_USER: postgres
+      DB_PASSWORD: postgres
+      DB_NAME: salesdb
+    ports:
+      - "8000:8000"
+
+  ingestor:
+    build: ./ingestor
+    container_name: sales-ingestor
+    depends_on:
+      - db
+    environment:
+      DB_HOST: db
+      DB_PORT: 5432
+      DB_USER: postgres
+      DB_PASSWORD: postgres
+      DB_NAME: salesdb
+
+volumes:
+  postgres_data:
